@@ -1,0 +1,13 @@
+name: htstrafo
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.12        # f-string syntax in train.py needs 3.12
+  - pytorch>=2.4        # tested: 2.13.0
+  - lightning=2.6       # tested: 2.6.5; train.py patches Lightning internals → pin minor version
+  - numpy               # tested: 2.5.0
+  - scipy               # tested: 1.18.0
+  - matplotlib          # tested: 3.11.0
+  - pyyaml
+  - tensorboard
+  - torchinfo           # optional: MaskedTSAE.summary()

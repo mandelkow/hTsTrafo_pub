@@ -1,0 +1,9 @@
+*
+!*/
+!.gitignore
+!.gitattributes
+!README.md
+!environment.yml
+!src/*
+!TrainPar*.yaml
+!TrainPar*.png

@@ -1,0 +1,50 @@
+# Default hyperparameters for train.py — pass with --parfile train_par.yaml
+# --parstr values (if also given) take precedence over these.
+
+# NOTE: These defaults (HPAR) should be kept in sync with `train_par.yaml`.
+
+# ── data ─────────────────────────────────────────────────────────────────
+#> seed: null      # NOTE: any seed given here overrides a resumed rng_state.
+
+sig_std: 0.0       # Add Gaussian noise if std >0.
+sig_rot: 1.0       # Add random rotation if >0 (1/pi).
+sig_tra: 0.5       # Add random translation if >0.
+
+noise_std: 0.05    # Add Gaussian noise if std >0.
+noise_rot: 0.1     # Add random rotation noise (1/pi) if >0.
+noise_tra: 0.1     # Add random translation noise if >0.
+noise_pro: null    # Add geometric noise (rot+tra) with probability pro<1.0
+
+sig_N: 128         # nr. of synthetic signals per training dataset / epoch
+sig_wxy: [8, 8]    # Lissajous max. angular speed (WX, WY)
+sig_T: 512         # signal time steps T = np.arange(sig_T)/sig_T
+sig_L: [16, 128]   # signal length / # of steps at each time L = np.arange(sig_L[0])/sig_L[1]
+
+seq_T: 64          # Model input window length (time steps)
+stride: 64         # Sliding-window stride
+batch_size: 32     # Samples per training batch
+
+# NOTE: sig_L[0]/sig_L[1] = 1/8 of the full (closed) curve covered by each set of points.
+# sig_T/sig_L[1] = 4 *time* steps between nodes in each set of points.
+# seq_T/sig_T = 1/8 of the full signal curve covered by each sequence in time.
+# patch_size = 1 time step per patch, seq_T/patch_size = # of time*channel patches per seq.
+
+# ── model ─────────────────────────────────────────────────────────────────
+patch_size: 1      # time steps per patch/token (must divide seq_T)
+d_model: 64        # Transformer embedding dimension
+n_heads: 2         # Number of attention heads
+n_layers: 2        # Number of transformer encoder layers
+d_ff: 128          # Feed-forward hidden dimension inside each encoder layer
+dropout: 0.0       # Dropout probability applied in embedding and encoder layers
+mask_ratio: 0.0    # Fraction of patches to mask; 0 disables masking (→ denoising AE)
+mask_weight: 1.0   # w in loss = w * MSE(masked) + (1-w) * MSE(unmasked); 1 = masked only (MAE).
+mask_super: false  # Supervised masked loss vs. x_clean; else vs. x_in (Noise2Self).
+causal: false      # Restrict attention to patches at/before each position
+
+# ── training ──────────────────────────────────────────────────────────────
+epochs: 512        # Maximum number of training epochs
+lr0: 8.0e-4        # Initial learning rate for new models only, ignored with --resume_ckpt
+patience: 64       # Early-stopping patience (epochs without val/loss improvement)
+lr_patience: 16    # ReduceLROnPlateau: epochs w/o val/loss improvement before LR drop
+                   # NOTE: patience/lr_patience = 4 LR drops before early stopping
+lr_factor: 0.8     # ReduceLROnPlateau: multiply LR by this on each trigger
